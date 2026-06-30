@@ -1,0 +1,5 @@
+# Bot luyện phỏng vấn — phụ thuộc Python.
+# Chỉ cần khi muốn dùng chế độ chấm điểm tự động bằng Claude API.
+# Self-study mode (hiện đáp án mẫu) chạy được mà KHÔNG cần cài gì.
+
+anthropic>=0.40.0

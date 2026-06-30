@@ -1,0 +1,182 @@
+[
+  {
+    "id": "bsw-001",
+    "topic": "bsw",
+    "level": "junior",
+    "question_en": "What are the main module groups in the BSW Services Layer?",
+    "question_vi": "Lớp BSW Services Layer gồm những nhóm module chính nào?",
+    "model_answer": "System Services (Os, EcuM, BswM, ComM, WdgM, Det, time service), Memory Services (NvM), Communication Services (Com, PduR, CanIf/CanSm/CanNm, COM-based diagnostics, Dcm, Dem, IpduM), and Crypto/Off-board services. The Services Layer provides ECU-independent services to the application via the RTE and to other BSW modules.",
+    "keywords": ["system services", "memory services", "communication services", "Os", "Com", "NvM", "Dcm", "Dem"],
+    "followups": ["Which layer does the Com module belong to?"]
+  },
+  {
+    "id": "bsw-002",
+    "topic": "bsw",
+    "level": "mid",
+    "question_en": "Describe the AUTOSAR CAN communication stack from driver to RTE.",
+    "question_vi": "Mô tả CAN communication stack từ driver lên đến RTE.",
+    "model_answer": "Bottom up: CAN Driver (MCAL, controls the CAN controller hardware) → CanIf (CAN Interface, hardware-independent abstraction, maps HW objects to PDUs) → PduR (PDU Router, routes I-PDUs between interfaces and upper modules) → Com (signal/PDU packing-unpacking, gateways signals to/from the RTE). Network management (CanNm/CanSm) and transport (CanTp for diagnostics) also sit on CanIf. Com exposes signals to SWCs through the RTE.",
+    "keywords": ["CAN Driver", "CanIf", "PduR", "Com", "I-PDU", "signal", "CanTp", "CanNm"],
+    "followups": ["What is the role of the PDU Router?"]
+  },
+  {
+    "id": "bsw-003",
+    "topic": "bsw",
+    "level": "mid",
+    "question_en": "What is the difference between a signal, a PDU, and a frame?",
+    "question_vi": "Phân biệt signal, PDU và frame.",
+    "model_answer": "A signal is the smallest piece of application information (e.g., vehicle speed) handled by Com. Signals are packed into an I-PDU (Interaction-layer PDU). The PDU = SDU (payload) + PCI (protocol control info). As it goes down the stack the I-PDU becomes an N-PDU (network/transport layer) and finally an L-PDU mapped onto a bus frame (e.g., a CAN frame with its ID and up to 8/64 bytes). Frame = the actual on-bus message.",
+    "keywords": ["signal", "I-PDU", "SDU", "PCI", "L-PDU", "frame", "packing"],
+    "followups": ["What does SDU and PCI stand for?"]
+  },
+  {
+    "id": "bsw-004",
+    "topic": "bsw",
+    "level": "junior",
+    "question_en": "What is the role of the PDU Router (PduR)?",
+    "question_vi": "PDU Router (PduR) có vai trò gì?",
+    "model_answer": "PduR routes I-PDUs between the lower communication interfaces (CanIf, LinIf, FrIf, EthIf) and the upper layers (Com, Dcm via CanTp, IpduM). It performs static routing based on configuration, can gateway PDUs from one bus to another (routing without involving Com), and supports transmit/receive and TP (segmented) routing. It contains no signal knowledge—just PDU-level routing.",
+    "keywords": ["routing", "gateway", "interface to upper layer", "TP routing", "static configuration"],
+    "followups": ["What is gateway routing and when is it used?"]
+  },
+  {
+    "id": "bsw-005",
+    "topic": "bsw",
+    "level": "mid",
+    "question_en": "What is the AUTOSAR OS based on, and what are its conformance classes?",
+    "question_vi": "AUTOSAR OS dựa trên gì và có những conformance class nào?",
+    "model_answer": "AUTOSAR OS is based on OSEK/VDX OS: a statically configured, priority-based real-time OS. Objects: Tasks (basic/extended), ISRs (Cat1/Cat2), Resources (priority ceiling), Events, Alarms, Counters, Schedule Tables, Spinlocks (multicore). Conformance classes: BCC1, BCC2 (basic, no events), ECC1, ECC2 (extended, support events/WaitEvent). It adds memory protection, timing protection, multicore and scalability classes (SC1–SC4) over OSEK.",
+    "keywords": ["OSEK", "static", "priority-based", "basic/extended task", "BCC/ECC", "schedule table", "scalability class", "priority ceiling"],
+    "followups": ["What is the difference between a basic task and an extended task?"]
+  },
+  {
+    "id": "bsw-006",
+    "topic": "bsw",
+    "level": "mid",
+    "question_en": "Explain basic vs extended tasks and the OS task states.",
+    "question_vi": "Phân biệt basic task và extended task, và các trạng thái của task.",
+    "model_answer": "States: suspended, ready, running, and (extended only) waiting. A basic task cannot block on an event—it runs to completion or yields only at termination; it has states suspended/ready/running. An extended task can call WaitEvent and move to the waiting state, so it can suspend itself waiting for an event, enabling more complex flows at the cost of a separate stack. Basic tasks can share a stack; extended tasks need their own.",
+    "keywords": ["suspended", "ready", "running", "waiting", "WaitEvent", "run to completion", "stack"],
+    "followups": ["Why can basic tasks share a stack but extended tasks cannot?"]
+  },
+  {
+    "id": "bsw-007",
+    "topic": "bsw",
+    "level": "senior",
+    "question_en": "How does the AUTOSAR OS prevent priority inversion?",
+    "question_vi": "AUTOSAR OS ngăn priority inversion như thế nào?",
+    "model_answer": "It uses the OSEK Priority Ceiling Protocol for Resources. Each resource is assigned a ceiling priority equal to the highest priority of any task that uses it. When a task takes the resource (GetResource), its priority is temporarily raised to the ceiling, preventing any other task that could use the resource from preempting it. This bounds blocking time, avoids deadlocks (no nested circular waits) and prevents unbounded priority inversion. ReleaseResource restores the original priority.",
+    "keywords": ["priority ceiling protocol", "GetResource", "ceiling priority", "bounded blocking", "deadlock avoidance"],
+    "followups": ["How does priority ceiling also help avoid deadlock?"]
+  },
+  {
+    "id": "bsw-008",
+    "topic": "bsw",
+    "level": "mid",
+    "question_en": "What is the NvM module and how does it manage non-volatile data?",
+    "question_vi": "Module NvM là gì và quản lý dữ liệu non-volatile thế nào?",
+    "model_answer": "NvM (NVRAM Manager) provides services to store/retrieve application data in non-volatile memory through the Memory Stack. It manages NVRAM blocks; each block can have a RAM mirror, ROM default and administrative block. Block management types: Native (single), Redundant (two copies for reliability), Dataset (array of instances). NvM uses MemIf to talk to Ea (EEPROM Abstraction over Eep) or Fee (Flash EEPROM Emulation over Fls). It handles read/write/restore, CRC, and write priorities.",
+    "keywords": ["NVRAM block", "RAM mirror", "native/redundant/dataset", "MemIf", "Fee", "Ea", "CRC", "default value"],
+    "followups": ["What is the difference between Fee and Ea?"]
+  },
+  {
+    "id": "bsw-009",
+    "topic": "bsw",
+    "level": "senior",
+    "question_en": "Why is Flash EEPROM Emulation (Fee) needed and how does it work?",
+    "question_vi": "Tại sao cần Flash EEPROM Emulation (Fee) và nó hoạt động thế nào?",
+    "model_answer": "Internal flash is block-erasable (large sectors), has limited erase cycles and cannot be byte-overwritten like EEPROM. Fee emulates EEPROM behaviour over Fls: it manages logical blocks, writes new data to fresh flash locations rather than in place, keeps track of the latest valid copy, and performs garbage collection / sector swapping to reclaim space and do wear leveling. This gives the upper layers (NvM via MemIf) a byte-addressable, frequently-writable abstraction over raw flash.",
+    "keywords": ["sector erase", "limited endurance", "wear leveling", "garbage collection", "sector swap", "logical block", "Fls"],
+    "followups": ["What is wear leveling?"]
+  },
+  {
+    "id": "bsw-010",
+    "topic": "bsw",
+    "level": "mid",
+    "question_en": "What is the Dcm module and what is UDS?",
+    "question_vi": "Module Dcm là gì và UDS là gì?",
+    "model_answer": "Dcm (Diagnostic Communication Manager) implements diagnostic services on the ECU. UDS (Unified Diagnostic Services, ISO 14229) is the request/response diagnostic protocol used by testers/tools. Dcm handles session management (default/extended/programming), security access, communication control, and dispatches service requests (by SID) to the application or to Dem. It receives requests via PduR/CanTp (ISO 15765 / DoIP) and sends responses. It enforces timing (P2/P2*) and request/response sequencing.",
+    "keywords": ["UDS", "ISO 14229", "session", "security access", "SID", "CanTp", "P2 timing", "tester"],
+    "followups": ["What are the common UDS session types?"]
+  },
+  {
+    "id": "bsw-011",
+    "topic": "bsw",
+    "level": "senior",
+    "question_en": "What is the Dem module and how are DTCs managed?",
+    "question_vi": "Module Dem là gì và DTC được quản lý ra sao?",
+    "model_answer": "Dem (Diagnostic Event Manager) manages the lifecycle of diagnostic events and their associated DTCs (Diagnostic Trouble Codes). Monitors report event status (passed/failed) to Dem; Dem applies debouncing (counter- or time-based) to qualify a fault, sets DTC status bits (e.g., testFailed, confirmedDTC, per ISO 14229 status byte), stores extended data and freeze frames (snapshots), manages operation cycles and aging/healing, and stores entries in the event memory (primary/secondary). Dcm reads DTC information from Dem for the tester.",
+    "keywords": ["DTC", "debouncing", "status byte", "freeze frame", "snapshot", "aging", "operation cycle", "event memory"],
+    "followups": ["What is debouncing in the context of Dem?"]
+  },
+  {
+    "id": "bsw-012",
+    "topic": "bsw",
+    "level": "mid",
+    "question_en": "What is EcuM and what is its role in startup and shutdown?",
+    "question_vi": "EcuM là gì và vai trò của nó trong startup/shutdown?",
+    "model_answer": "EcuM (ECU State Manager) manages the ECU's basic states: STARTUP (initialize the OS-independent and basic drivers, MCU, then start OS), RUN (hand over to BswM/application), SLEEP (low-power), SHUTDOWN/OFF, and WAKEUP handling. It initializes BSW in the right order, validates wakeup sources/events, and coordinates with ComM and BswM. Modern (flexible) EcuM delegates much mode arbitration to BswM, keeping only the core startup/shutdown/sleep sequencing.",
+    "keywords": ["ECU states", "startup", "run", "sleep", "shutdown", "wakeup source", "init order", "BswM"],
+    "followups": ["How does EcuM relate to BswM in flexible ECU management?"]
+  },
+  {
+    "id": "bsw-013",
+    "topic": "bsw",
+    "level": "senior",
+    "question_en": "What is BswM and how does it differ from EcuM and ComM?",
+    "question_vi": "BswM là gì và khác EcuM, ComM thế nào?",
+    "model_answer": "BswM (Basic Software Mode Manager) is the central, configurable arbitrator of BSW modes. It works on rules: it evaluates mode requests (from EcuM, ComM, Dcm, application, etc.) against configured logical expressions and executes action lists (e.g., switch communication on/off, control PDU groups, trigger NvM writes, request ECU sleep). EcuM handles low-level startup/shutdown/sleep; ComM manages communication channel states (no/silent/full comm) and user requests; BswM ties them together with project-specific rule-based behaviour.",
+    "keywords": ["rule-based", "arbitration", "action list", "mode request", "PDU group control", "configurable"],
+    "followups": ["Give an example of a BswM rule."]
+  },
+  {
+    "id": "bsw-014",
+    "topic": "bsw",
+    "level": "mid",
+    "question_en": "What is ComM and what are its communication modes?",
+    "question_vi": "ComM là gì và có những communication mode nào?",
+    "model_answer": "ComM (Communication Manager) simplifies and coordinates communication for users (SWCs/Dcm). It manages, per channel, three modes: No Communication (Tx/Rx disabled), Silent Communication (Rx enabled, Tx disabled—listen only), and Full Communication (both enabled). Users request communication; ComM aggregates requests, interacts with network management (Nm) and the bus state managers (CanSm/LinSm) to keep the channel awake as long as any user needs it, enabling proper bus sleep/wakeup.",
+    "keywords": ["no communication", "silent communication", "full communication", "user request", "Nm", "CanSm", "channel"],
+    "followups": ["How does ComM let the bus go to sleep?"]
+  },
+  {
+    "id": "bsw-015",
+    "topic": "bsw",
+    "level": "senior",
+    "question_en": "Explain the Watchdog stack (Wdg, WdgIf, WdgM).",
+    "question_vi": "Giải thích watchdog stack (Wdg, WdgIf, WdgM).",
+    "model_answer": "Wdg (MCAL driver) controls the physical/internal watchdog hardware (trigger, mode). WdgIf abstracts one or more Wdg drivers for upper layers. WdgM (Watchdog Manager, Services Layer) supervises the program: it monitors Supervised Entities using Alive Supervision (checkpoint frequency), Deadline Supervision (time between two checkpoints) and Logical Supervision (correct execution order via a control flow graph). If supervision fails, WdgM can stop triggering the hardware watchdog (causing a reset) or take a configured reaction. It servicing the watchdog only while the program behaves correctly.",
+    "keywords": ["Wdg driver", "WdgIf", "WdgM", "alive supervision", "deadline supervision", "logical supervision", "supervised entity", "checkpoint"],
+    "followups": ["What is the difference between alive and logical supervision?"]
+  },
+  {
+    "id": "bsw-016",
+    "topic": "bsw",
+    "level": "mid",
+    "question_en": "What is CanTp / ISO-TP and why is it needed?",
+    "question_vi": "CanTp / ISO-TP là gì và tại sao cần nó?",
+    "model_answer": "CanTp implements ISO 15765-2 (ISO-TP), the transport protocol that segments and reassembles messages larger than a single CAN frame's payload. It defines frame types: Single Frame (fits in one frame), First Frame (start of a multi-frame message with total length), Consecutive Frames (with a sequence number), and Flow Control (receiver tells sender block size BS and separation time STmin). It is essential for diagnostics (UDS over CAN), where requests/responses often exceed 8 bytes.",
+    "keywords": ["ISO 15765-2", "segmentation", "Single Frame", "First Frame", "Consecutive Frame", "Flow Control", "block size", "STmin"],
+    "followups": ["What information does a Flow Control frame carry?"]
+  },
+  {
+    "id": "bsw-017",
+    "topic": "bsw",
+    "level": "junior",
+    "question_en": "What is the Memory Stack (MemStack) and its modules?",
+    "question_vi": "Memory Stack (MemStack) là gì và gồm những module nào?",
+    "model_answer": "The Memory Stack provides non-volatile storage abstraction: NvM (NVRAM Manager, services layer) → MemIf (Memory Abstraction Interface, lets NvM address multiple devices uniformly) → Fee (Flash EEPROM Emulation) and/or Ea (EEPROM Abstraction) → Fls (Flash Driver) and Eep (EEPROM Driver) in MCAL → physical memory. This layering lets the application store data without knowing the physical memory technology.",
+    "keywords": ["NvM", "MemIf", "Fee", "Ea", "Fls", "Eep", "abstraction"],
+    "followups": ["What does MemIf abstract?"]
+  },
+  {
+    "id": "bsw-018",
+    "topic": "bsw",
+    "level": "senior",
+    "question_en": "How is multicore handled in AUTOSAR OS (IOC, spinlocks)?",
+    "question_vi": "AUTOSAR OS xử lý multicore thế nào (IOC, spinlock)?",
+    "model_answer": "Each core runs its own OS instance with its own tasks/ISRs but shares the configuration. Cross-core communication uses the IOC (Inter-OS-Application Communication) for sender-receiver/client-server data exchange between OS applications on different cores, generated by the RTE. Spinlocks provide mutual exclusion across cores (busy-wait), unlike Resources which are intra-core. Cores can be started/synchronized (StartCore, GetCoreID), and memory/timing protection plus careful lock ordering avoid cross-core deadlocks.",
+    "keywords": ["per-core OS", "IOC", "spinlock", "OS application", "cross-core", "GetCoreID", "deadlock ordering"],
+    "followups": ["Why use a spinlock instead of a Resource across cores?"]
+  }
+]

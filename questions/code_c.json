@@ -1,0 +1,122 @@
+[
+  {
+    "id": "code-001",
+    "topic": "code_c",
+    "level": "junior",
+    "question_en": "Write a macro to check whether a given bit position is set in a value.",
+    "question_vi": "Viết macro kiểm tra một bit ở vị trí cho trước có được set hay không.",
+    "model_answer": "#define IS_BIT_SET(val, pos)  (((val) & (1u << (pos))) != 0u)\n\nUse unsigned 1u to avoid signed-shift issues, parenthesize every argument to avoid precedence bugs, and compare against 0u so the macro yields a clean boolean. Usage: if (IS_BIT_SET(status, 3)) { ... }.",
+    "keywords": ["1u shift", "parenthesize arguments", "AND mask", "!= 0u", "boolean"],
+    "followups": ["Why must every macro argument be parenthesized?"]
+  },
+  {
+    "id": "code-002",
+    "topic": "code_c",
+    "level": "junior",
+    "question_en": "Write a function that reverses the bits of a uint8_t.",
+    "question_vi": "Viết hàm đảo ngược các bit của một uint8_t.",
+    "model_answer": "uint8_t reverse_bits(uint8_t v) {\n    uint8_t r = 0u;\n    for (uint8_t i = 0u; i < 8u; ++i) {\n        r = (uint8_t)((r << 1) | (v & 1u));\n        v >>= 1;\n    }\n    return r;\n}\n\nShift the result left, OR in the LSB of the input, then shift the input right—repeat 8 times. Cast back to uint8_t to silence integer-promotion warnings (MISRA).",
+    "keywords": ["shift left result", "OR lsb", "shift right input", "loop 8", "cast uint8_t", "integer promotion"],
+    "followups": ["Why is the cast to uint8_t needed?"]
+  },
+  {
+    "id": "code-003",
+    "topic": "code_c",
+    "level": "mid",
+    "question_en": "Write a function to swap two integers without a temporary variable, and discuss the pitfalls.",
+    "question_vi": "Viết hàm hoán đổi hai số nguyên không dùng biến tạm, và nêu các cạm bẫy.",
+    "model_answer": "void swap(int *a, int *b) {\n    if (a != b) {        // guard against aliasing\n        *a ^= *b;\n        *b ^= *a;\n        *a ^= *b;\n    }\n}\n\nXOR swap avoids a temp but fails (zeros the value) if a == b (same address), so guard against aliasing. In practice a temporary variable is clearer, just as fast, and avoids this bug—interviewers usually want you to point that out.",
+    "keywords": ["XOR swap", "aliasing a==b", "guard", "temp is clearer", "pointers"],
+    "followups": ["What goes wrong if a and b point to the same variable?"]
+  },
+  {
+    "id": "code-004",
+    "topic": "code_c",
+    "level": "mid",
+    "question_en": "Implement a function to count the number of set bits in a uint32_t.",
+    "question_vi": "Viết hàm đếm số bit bằng 1 trong một uint32_t.",
+    "model_answer": "uint8_t count_set_bits(uint32_t v) {\n    uint8_t count = 0u;\n    while (v != 0u) {\n        v &= (v - 1u);   // clears the lowest set bit\n        ++count;\n    }\n    return count;\n}\n\nThe trick v &= (v-1) clears the lowest set bit each iteration, so the loop runs once per set bit (Brian Kernighan's algorithm)—faster than checking all 32 bits when few are set.",
+    "keywords": ["v & (v-1)", "clears lowest set bit", "Kernighan", "loop per set bit", "popcount"],
+    "followups": ["Why does v &= (v-1) clear the lowest set bit?"]
+  },
+  {
+    "id": "code-005",
+    "topic": "code_c",
+    "level": "mid",
+    "question_en": "Write a safe ring buffer (circular buffer) push and pop for single-producer single-consumer use.",
+    "question_vi": "Viết push/pop cho ring buffer (circular buffer) dùng single-producer single-consumer.",
+    "model_answer": "#define N 16u   // power of two\ntypedef struct { volatile uint8_t head, tail; uint8_t buf[N]; } Ring;\n\nbool ring_push(Ring *r, uint8_t x) {\n    uint8_t next = (uint8_t)((r->head + 1u) & (N - 1u));\n    if (next == r->tail) return false;  // full\n    r->buf[r->head] = x;\n    r->head = next;                     // publish after write\n    return true;\n}\nbool ring_pop(Ring *r, uint8_t *x) {\n    if (r->tail == r->head) return false; // empty\n    *x = r->buf[r->tail];\n    r->tail = (uint8_t)((r->tail + 1u) & (N - 1u));\n    return true;\n}\n\nWith one producer (e.g., ISR) updating head and one consumer updating tail, no lock is needed if head/tail are updated after the data and are atomic (volatile, single-byte). Power-of-two size lets us mask instead of modulo.",
+    "keywords": ["head/tail", "power of two mask", "full when next==tail", "publish after write", "SPSC lock-free", "volatile"],
+    "followups": ["Why update head only after writing the data?"]
+  },
+  {
+    "id": "code-006",
+    "topic": "code_c",
+    "level": "senior",
+    "question_en": "Write a macro that returns the number of elements in a statically-sized array, and note its limitation.",
+    "question_vi": "Viết macro trả về số phần tử của một mảng kích thước tĩnh, và nêu hạn chế.",
+    "model_answer": "#define ARRAY_SIZE(a)  (sizeof(a) / sizeof((a)[0]))\n\nIt works only on a real array in scope—if you pass a pointer (e.g., an array that has decayed to a pointer when passed to a function), sizeof gives the pointer size, not the array, producing a wrong (often 1 or 2) count silently. Safer C11 versions add a check that the argument is not a pointer using __builtin_types_compatible_p or a static assert.",
+    "keywords": ["sizeof array / sizeof element", "array decay to pointer", "wrong on pointer", "scope", "static assert"],
+    "followups": ["What happens if you use this macro on a function parameter declared as int a[]?"]
+  },
+  {
+    "id": "code-007",
+    "topic": "code_c",
+    "level": "senior",
+    "question_en": "Spot the bug: a function returns a pointer to a local buffer. Explain and fix it.",
+    "question_vi": "Tìm lỗi: hàm trả về con trỏ tới buffer cục bộ. Giải thích và sửa.",
+    "model_answer": "char *make_msg(void) {\n    char buf[32];          // BUG: local, lifetime ends at return\n    sprintf(buf, \"hi\");\n    return buf;            // dangling pointer -> UB\n}\nThe local array lives on the stack and is destroyed when the function returns, so the caller gets a dangling pointer (undefined behaviour, may appear to work then corrupt). Fixes: have the caller pass a buffer (char *out, size_t n) and write into it; or use a static buffer (not reentrant); or, where allowed, dynamically allocate and document that the caller frees it. The caller-provides-buffer approach is preferred in embedded.",
+    "keywords": ["local lifetime", "dangling pointer", "stack reuse", "UB", "caller-provided buffer", "static not reentrant"],
+    "followups": ["Why is the static-buffer fix not reentrant?"]
+  },
+  {
+    "id": "code-008",
+    "topic": "code_c",
+    "level": "mid",
+    "question_en": "Write a function to safely copy a string with bounds checking (avoiding strcpy overflow).",
+    "question_vi": "Viết hàm copy chuỗi an toàn có kiểm tra biên (tránh tràn như strcpy).",
+    "model_answer": "size_t safe_copy(char *dst, size_t dst_size, const char *src) {\n    size_t i = 0u;\n    if ((dst == NULL) || (src == NULL) || (dst_size == 0u)) return 0u;\n    while ((i < (dst_size - 1u)) && (src[i] != '\\0')) {\n        dst[i] = src[i];\n        ++i;\n    }\n    dst[i] = '\\0';   // always null-terminate\n    return i;        // number of chars copied\n}\nKey points: validate pointers and size, never write past dst_size-1, and always null-terminate (strncpy famously may NOT terminate). This avoids buffer overflow, a classic safety/security defect.",
+    "keywords": ["bounds check", "null pointer guard", "always terminate", "dst_size-1", "strncpy pitfall", "overflow"],
+    "followups": ["Why is plain strncpy still considered unsafe?"]
+  },
+  {
+    "id": "code-009",
+    "topic": "code_c",
+    "level": "senior",
+    "question_en": "Explain what this declaration means: int (*fp)(int, int); and write an example use.",
+    "question_vi": "Giải thích khai báo: int (*fp)(int, int); và viết ví dụ sử dụng.",
+    "model_answer": "fp is a pointer to a function taking two ints and returning int. Example:\nint add(int a, int b) { return a + b; }\nint (*fp)(int, int) = &add;   // or = add;\nint r = fp(2, 3);             // or (*fp)(2, 3) -> 5\nFunction pointers are widely used in embedded for callbacks, interrupt vector tables, and state machines / dispatch tables (array of function pointers indexed by state or command). Without the inner parentheses, int *fp(int,int) would instead declare a function returning int*.",
+    "keywords": ["pointer to function", "callback", "vector table", "dispatch table", "parentheses matter", "state machine"],
+    "followups": ["How would you build a state machine using an array of function pointers?"]
+  },
+  {
+    "id": "code-010",
+    "topic": "code_c",
+    "level": "junior",
+    "question_en": "What is the output and why? char c = 200; if (c > 100) printf(\"big\"); (assume signed char)",
+    "question_vi": "Output là gì và tại sao? char c = 200; if (c > 100) printf(\"big\"); (giả sử signed char)",
+    "model_answer": "On a platform with signed char, 200 doesn't fit in [-128,127]; it wraps to -56 (implementation-defined). So c > 100 is false and nothing is printed. The lesson: char signedness is implementation-defined—never assume. For values 0–255 use unsigned char (or uint8_t); for arithmetic on bytes use explicitly-sized unsigned types. This is a common embedded bug and a MISRA concern.",
+    "keywords": ["signed char wrap", "implementation-defined signedness", "-56", "use uint8_t", "no output", "MISRA"],
+    "followups": ["How do you avoid char signedness bugs?"]
+  },
+  {
+    "id": "code-011",
+    "topic": "code_c",
+    "level": "senior",
+    "question_en": "Write a compile-time assertion (static assert) without C11 _Static_assert.",
+    "question_vi": "Viết một static assert tại thời điểm biên dịch mà không dùng _Static_assert của C11.",
+    "model_answer": "#define STATIC_ASSERT(cond, name) \\\n    typedef char static_assert_##name[(cond) ? 1 : -1]\n\nUsage: STATIC_ASSERT(sizeof(uint32_t) == 4, u32_size);\nIf the condition is false, the array size becomes -1, which is illegal, so compilation fails at that line with the named typedef—catching wrong type sizes, struct layouts, or config constants before runtime. In C11/C23 prefer _Static_assert / static_assert. This idiom is common in BSW headers to lock down assumptions.",
+    "keywords": ["negative array size", "compile-time", "typedef trick", "_Static_assert C11", "verify sizeof", "config check"],
+    "followups": ["Why does a negative array size trigger a compile error?"]
+  },
+  {
+    "id": "code-012",
+    "topic": "code_c",
+    "level": "mid",
+    "question_en": "Implement a simple debounce for a digital input read each 10 ms tick.",
+    "question_vi": "Viết một bộ debounce đơn giản cho tín hiệu digital đọc mỗi tick 10 ms.",
+    "model_answer": "#define STABLE_COUNT 3u\nbool debounce(bool raw, uint8_t *cnt, bool *state) {\n    if (raw == *state) {\n        *cnt = 0u;                 // already stable\n    } else if (++(*cnt) >= STABLE_COUNT) {\n        *state = raw;              // changed after N stable samples\n        *cnt = 0u;\n        return true;               // edge detected\n    }\n    return false;\n}\nCall every 10 ms with the raw pin reading. The output state only flips after the input stays at the new level for STABLE_COUNT consecutive samples (here 30 ms), rejecting contact bounce/noise. This mirrors Dem-style counter debouncing.",
+    "keywords": ["consecutive samples", "counter", "STABLE_COUNT", "reject noise", "edge detect", "periodic call", "Dem analogy"],
+    "followups": ["How does this relate to counter-based debouncing in Dem?"]
+  }
+]

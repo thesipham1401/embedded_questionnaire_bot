@@ -1,0 +1,152 @@
+[
+  {
+    "id": "st-001",
+    "topic": "safety_tools",
+    "level": "junior",
+    "question_en": "What is ISO 26262 and what does it cover?",
+    "question_vi": "ISO 26262 là gì và bao trùm những gì?",
+    "model_answer": "ISO 26262 is the functional safety standard for road-vehicle electrical/electronic systems, derived from IEC 61508. It defines a safety lifecycle from concept through development, production, operation and decommissioning, covering management of functional safety, hazard analysis and risk assessment (HARA), ASIL determination, functional/technical safety requirements, hardware and software development, verification, and confirmation measures. It aims to mitigate risks from systematic faults and random hardware failures.",
+    "keywords": ["functional safety", "E/E systems", "IEC 61508", "safety lifecycle", "HARA", "ASIL", "systematic and random faults"],
+    "followups": ["What is the difference between systematic and random hardware faults?"]
+  },
+  {
+    "id": "st-002",
+    "topic": "safety_tools",
+    "level": "mid",
+    "question_en": "What is ASIL and how is it determined?",
+    "question_vi": "ASIL là gì và được xác định như thế nào?",
+    "model_answer": "ASIL (Automotive Safety Integrity Level) classifies the risk of a hazard and the rigor of measures needed. It is determined during HARA by combining three parameters of a hazardous event: Severity (S0–S3), Exposure (E0–E4, probability of the operational situation), and Controllability (C0–C3, how well the driver can control it). The combination yields QM (no safety requirement) or ASIL A, B, C, D—D being the most stringent. Higher ASIL means more rigorous development and verification.",
+    "keywords": ["ASIL A-D", "QM", "Severity", "Exposure", "Controllability", "HARA", "ASIL D most stringent"],
+    "followups": ["What does QM mean?"]
+  },
+  {
+    "id": "st-003",
+    "topic": "safety_tools",
+    "level": "senior",
+    "question_en": "What is ASIL decomposition?",
+    "question_vi": "ASIL decomposition là gì?",
+    "model_answer": "ASIL decomposition splits a safety requirement of a given ASIL into redundant, sufficiently independent elements with lower ASILs whose combination still meets the original integrity. E.g., ASIL D can be decomposed into ASIL B(D) + ASIL B(D), or ASIL D into ASIL C(D) + ASIL A(D), or ASIL A into ASIL A + QM. The decomposed ASIL is annotated with the original in parentheses. It requires demonstrated independence/freedom from interference between the elements (no common-cause failure); otherwise the decomposition is invalid.",
+    "keywords": ["redundancy", "independence", "freedom from interference", "common cause failure", "ASIL B(D)+B(D)", "original ASIL in parentheses"],
+    "followups": ["Why is independence essential for ASIL decomposition?"]
+  },
+  {
+    "id": "st-004",
+    "topic": "safety_tools",
+    "level": "mid",
+    "question_en": "What is 'freedom from interference' and how is it achieved in software?",
+    "question_vi": "'Freedom from interference' là gì và đạt được trong phần mềm thế nào?",
+    "model_answer": "Freedom from interference (FFI) means a lower-ASIL or QM element cannot adversely affect a higher-ASIL element. Three interference types: spatial (memory), temporal (timing/execution), and communication (data exchange). Mechanisms: memory protection (MPU + AUTOSAR OS memory partitioning of OS-applications), timing protection / watchdog (execution-time and arrival-rate monitoring, schedule monitoring), and protected communication (E2E protection, CRC, alive/sequence counters). These let mixed-criticality software coexist on one ECU.",
+    "keywords": ["spatial", "temporal", "communication", "MPU", "memory partitioning", "timing protection", "E2E", "mixed criticality"],
+    "followups": ["What are the three types of interference?"]
+  },
+  {
+    "id": "st-005",
+    "topic": "safety_tools",
+    "level": "mid",
+    "question_en": "What is E2E (End-to-End) protection in AUTOSAR?",
+    "question_vi": "E2E (End-to-End) protection trong AUTOSAR là gì?",
+    "model_answer": "E2E protection safeguards safety-related data exchanged between SWCs/ECUs against communication faults (corruption, loss, repetition, insertion, incorrect addressing, delay, masquerading). The E2E library adds a CRC, an alive/sequence counter, and a data ID to each protected data item; the receiver checks them and reports the status (valid, error, repeated, lost). It implements the safety mechanisms required by ISO 26262 for the communication path, independent of the underlying bus, and is integrated via the E2E Protection Wrapper / transformer.",
+    "keywords": ["CRC", "sequence counter", "data ID", "corruption/loss/repetition", "ISO 26262", "transformer", "communication faults"],
+    "followups": ["Which communication faults does E2E detect?"]
+  },
+  {
+    "id": "st-006",
+    "topic": "safety_tools",
+    "level": "junior",
+    "question_en": "What is MISRA C and why is it used?",
+    "question_vi": "MISRA C là gì và tại sao được dùng?",
+    "model_answer": "MISRA C is a set of coding guidelines for the C language aimed at safety, security and portability in embedded systems. It restricts error-prone or undefined/implementation-defined constructs (e.g., bans certain casts, recursion, dynamic memory, fallthrough, implicit conversions). Rules are classified Mandatory, Required, Advisory and as Decidable/Undecidable. Deviations must be documented and justified. It is widely required for ISO 26262 compliance and checked by static analysis tools.",
+    "keywords": ["coding guidelines", "safety/portability", "avoid UB", "mandatory/required/advisory", "deviation", "static analysis", "ISO 26262"],
+    "followups": ["What is a MISRA deviation and how is it handled?"]
+  },
+  {
+    "id": "st-007",
+    "topic": "safety_tools",
+    "level": "mid",
+    "question_en": "What is a safety mechanism? Give examples used in automotive ECUs.",
+    "question_vi": "Safety mechanism là gì? Cho ví dụ dùng trong ECU automotive.",
+    "model_answer": "A safety mechanism is a technical solution that detects faults and/or controls failures to achieve or maintain a safe state. Examples: CPU self-tests / lockstep cores, RAM/ROM tests (march tests, CRC), watchdog (windowed/Q&A), program flow / logical supervision, ADC plausibility checks, E2E for communication, redundancy and voting, memory protection (MPU), and a monitoring (E-Gas 3-level) concept. They cover diagnostic coverage targets needed for the ASIL.",
+    "keywords": ["detect/control faults", "safe state", "lockstep", "RAM/ROM test", "watchdog", "E2E", "diagnostic coverage", "E-Gas"],
+    "followups": ["What is a lockstep core?"]
+  },
+  {
+    "id": "st-008",
+    "topic": "safety_tools",
+    "level": "senior",
+    "question_en": "Explain the E-Gas / 3-level monitoring concept.",
+    "question_vi": "Giải thích khái niệm giám sát E-Gas / 3 mức.",
+    "model_answer": "E-Gas is a layered monitoring concept (common in powertrain): Level 1 is the functional software (the actual control). Level 2 is function monitoring—an independent monitoring of the control function (e.g., torque/plausibility monitoring) that checks Level 1 against allowed limits. Level 3 is controller/hardware monitoring—a question-answer communication between the main CPU and an external/independent watchdog (or monitoring module) that verifies the CPU's integrity and ALU, and can force a safe state (e.g., shutoff path) if the dialogue fails. The levels are independent to detect both functional and hardware faults.",
+    "keywords": ["Level 1 function", "Level 2 function monitoring", "Level 3 controller monitoring", "question-answer watchdog", "independence", "safe state", "shutoff path"],
+    "followups": ["What does Level 3 specifically verify?"]
+  },
+  {
+    "id": "st-009",
+    "topic": "safety_tools",
+    "level": "junior",
+    "question_en": "What is the V-model and how does it relate to ISO 26262 software development?",
+    "question_vi": "V-model là gì và liên quan tới phát triển phần mềm ISO 26262 thế nào?",
+    "model_answer": "The V-model pairs each development (left side, top-down: requirements → architecture → unit design → implementation) with a corresponding verification activity (right side, bottom-up: unit test → integration test → system/validation test). ISO 26262 Part 6 follows this: each level of specification has a matching test/verification level, and traceability links requirements to design to code to tests. It emphasizes verification at every stage rather than only at the end.",
+    "keywords": ["left side specification", "right side verification", "unit/integration/system test", "traceability", "ISO 26262 Part 6", "requirements to tests"],
+    "followups": ["What verification corresponds to software architecture design?"]
+  },
+  {
+    "id": "st-010",
+    "topic": "safety_tools",
+    "level": "mid",
+    "question_en": "What is structural code coverage (statement, branch, MC/DC) and which ASIL needs which?",
+    "question_vi": "Structural code coverage (statement, branch, MC/DC) là gì và ASIL nào cần loại nào?",
+    "model_answer": "Coverage measures how thoroughly tests exercise the code. Statement coverage: every line executed. Branch/decision coverage: every branch outcome (true/false) taken. MC/DC (Modified Condition/Decision Coverage): each boolean condition independently shown to affect the decision outcome. ISO 26262 recommends increasing rigor with ASIL: statement coverage emphasized through ASIL A–D, branch coverage highly recommended from ASIL B up, and MC/DC highly recommended for ASIL D. Gaps must be justified.",
+    "keywords": ["statement", "branch/decision", "MC/DC", "independent effect", "ASIL D needs MC/DC", "justify gaps"],
+    "followups": ["Why is MC/DC stronger than branch coverage?"]
+  },
+  {
+    "id": "st-011",
+    "topic": "safety_tools",
+    "level": "mid",
+    "question_en": "What debugging/calibration tools are common in AUTOSAR development?",
+    "question_vi": "Những công cụ debug/calibration nào phổ biến trong phát triển AUTOSAR?",
+    "model_answer": "Debuggers: Lauterbach TRACE32 (JTAG/trace, multicore, OS-aware), iSYSTEM winIDEA. Bus analysis/simulation: Vector CANoe/CANalyzer, restbus simulation. Measurement & calibration: Vector CANape, ETAS INCA (over XCP/CCP with A2L). Config/generation tools: Vector DaVinci Developer/Configurator, EB tresos Studio, ETAS ISOLAR. Static analysis: Polyspace, Coverity, QAC for MISRA. Requirements/test: DOORS, Tessy/VectorCAST for unit testing.",
+    "keywords": ["TRACE32", "CANoe", "CANape", "DaVinci", "EB tresos", "Polyspace", "VectorCAST", "A2L XCP"],
+    "followups": ["What is TRACE32 used for?"]
+  },
+  {
+    "id": "st-012",
+    "topic": "safety_tools",
+    "level": "senior",
+    "question_en": "What is a safe state and how does an ECU transition to it?",
+    "question_vi": "Safe state là gì và ECU chuyển sang nó như thế nào?",
+    "model_answer": "A safe state is an operating mode in which the system poses no unreasonable risk (e.g., actuator de-energized, limp-home, degraded function, or controlled shutdown). When a safety mechanism detects a fault that cannot be tolerated, the system reacts within the Fault Tolerant Time Interval (FTTI) to reach the safe state—e.g., disabling an output via an independent shutoff path, switching to a redundant channel, or resetting. The reaction and FTTI are derived from the safety goals and validated to ensure the hazard is avoided in time.",
+    "keywords": ["no unreasonable risk", "limp home", "shutoff path", "FTTI", "fault reaction", "degraded mode", "safety goal"],
+    "followups": ["What is the Fault Tolerant Time Interval (FTTI)?"]
+  },
+  {
+    "id": "st-013",
+    "topic": "safety_tools",
+    "level": "mid",
+    "question_en": "What is the difference between fault, error, and failure?",
+    "question_vi": "Phân biệt fault, error và failure.",
+    "model_answer": "A fault is an abnormal condition that can cause an element to malfunction (the root cause, e.g., a stuck bit, a software bug). An error is the discrepancy between a computed/observed value and the correct one—the fault becoming active/manifest in the system state. A failure is the termination of the intended behaviour at the element's boundary—the error propagating to an externally visible malfunction. Chain: fault → error → failure. Safety mechanisms aim to detect the error before it becomes a failure that violates a safety goal.",
+    "keywords": ["fault root cause", "error internal discrepancy", "failure external", "fault-error-failure chain", "detect before failure"],
+    "followups": ["At what point do safety mechanisms try to intervene in this chain?"]
+  },
+  {
+    "id": "st-014",
+    "topic": "safety_tools",
+    "level": "senior",
+    "question_en": "What are FMEA and FTA and how do they differ?",
+    "question_vi": "FMEA và FTA là gì và khác nhau thế nào?",
+    "model_answer": "FMEA (Failure Mode and Effects Analysis) is inductive/bottom-up: start from individual component failure modes and trace their effects on the system, rating severity/occurrence/detection (RPN). FTA (Fault Tree Analysis) is deductive/top-down: start from an undesired top event (e.g., a safety goal violation) and decompose it with boolean logic (AND/OR gates) into combinations of basic causes, enabling quantitative probability and identification of single points of failure / common causes. FMEA = causes→effects; FTA = effect→causes.",
+    "keywords": ["FMEA inductive bottom-up", "FTA deductive top-down", "RPN", "top event", "AND/OR gates", "single point of failure"],
+    "followups": ["Which technique is better for finding single points of failure?"]
+  },
+  {
+    "id": "st-015",
+    "topic": "safety_tools",
+    "level": "senior",
+    "question_en": "What are hardware architectural metrics SPFM, LFM, and PMHF?",
+    "question_vi": "Các metric phần cứng SPFM, LFM, PMHF là gì?",
+    "model_answer": "These quantify hardware safety. SPFM (Single-Point Fault Metric) measures the fraction of hardware element failure rate covered against single-point and residual faults (high SPFM = few unprotected single faults). LFM (Latent-Fault Metric) measures coverage of latent multi-point faults (faults not detected and not perceived). PMHF (Probabilistic Metric for random Hardware Failures) is the average probability per hour of a safety-goal violation due to random HW failure (a FIT-like figure). ISO 26262 sets target thresholds per ASIL (e.g., ASIL D: SPFM ≥ 99%, LFM ≥ 90%, PMHF < 10 FIT).",
+    "keywords": ["SPFM single point", "LFM latent fault", "PMHF probability per hour", "diagnostic coverage", "FIT", "ASIL D thresholds"],
+    "followups": ["What does a latent fault mean in the LFM context?"]
+  }
+]

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "ec-001",
+    "topic": "embedded_c",
+    "level": "junior",
+    "question_en": "What does the volatile keyword mean and when must it be used?",
+    "question_vi": "Từ khoá volatile nghĩa là gì và khi nào bắt buộc dùng?",
+    "model_answer": "volatile tells the compiler that a variable can change outside the normal program flow, so it must not cache the value in a register and must re-read it from memory on every access (and not optimize away reads/writes). Required for: memory-mapped hardware registers, variables shared with an ISR, and variables changed by another thread/core. It does NOT provide atomicity or memory ordering—only prevents the compiler from optimizing accesses.",
+    "keywords": ["no caching", "re-read from memory", "hardware register", "ISR shared", "not atomic", "prevent optimization"],
+    "followups": ["Does volatile make access atomic?"]
+  },
+  {
+    "id": "ec-002",
+    "topic": "embedded_c",
+    "level": "junior",
+    "question_en": "What is the difference between const, volatile, and 'const volatile'?",
+    "question_vi": "Phân biệt const, volatile và 'const volatile'.",
+    "model_answer": "const = the program will not modify it through this name (read-only to your code; compiler may place it in flash). volatile = the value may change unexpectedly, so always re-read. const volatile together = the program must not write it but it can change on its own—classic for a read-only hardware status register (e.g., a flag the peripheral sets that firmware only reads).",
+    "keywords": ["read-only", "may change", "status register", "flash", "const volatile"],
+    "followups": ["Give a real hardware example of const volatile."]
+  },
+  {
+    "id": "ec-003",
+    "topic": "embedded_c",
+    "level": "mid",
+    "question_en": "How do you set, clear, toggle, and test a specific bit in a register?",
+    "question_vi": "Làm sao để set, clear, toggle và kiểm tra một bit cụ thể trong thanh ghi?",
+    "model_answer": "Set: reg |= (1u << n);  Clear: reg &= ~(1u << n);  Toggle: reg ^= (1u << n);  Test: if (reg & (1u << n)) {...}. Use unsigned literals (1u) to avoid signed shift UB, and make the register volatile (e.g., a #define to *(volatile uint32_t*)ADDR). For multi-bit fields, mask then shift: reg = (reg & ~(MASK << pos)) | ((val & MASK) << pos).",
+    "keywords": ["OR to set", "AND NOT to clear", "XOR to toggle", "mask and shift", "1u unsigned", "volatile register"],
+    "followups": ["Why use 1u instead of 1 when shifting?"]
+  },
+  {
+    "id": "ec-004",
+    "topic": "embedded_c",
+    "level": "mid",
+    "question_en": "Explain the difference between a pointer to const and a const pointer.",
+    "question_vi": "Phân biệt con trỏ tới const và con trỏ const.",
+    "model_answer": "`const int *p` (pointer to const int): you cannot modify *p, but you can change p to point elsewhere. `int * const p` (const pointer): p is fixed (must be initialized, cannot point elsewhere), but you can modify *p. `const int * const p`: neither the pointee nor the pointer can change. Read right-to-left: const binds to what is on its left (or to the type if it's leftmost).",
+    "keywords": ["pointer to const", "const pointer", "read right to left", "pointee", "rebind"],
+    "followups": ["What does const int * const p mean?"]
+  },
+  {
+    "id": "ec-005",
+    "topic": "embedded_c",
+    "level": "mid",
+    "question_en": "What is structure padding/alignment and why does it matter in embedded?",
+    "question_vi": "Structure padding/alignment là gì và tại sao quan trọng trong embedded?",
+    "model_answer": "Compilers insert padding bytes so each member is naturally aligned (e.g., a uint32 on a 4-byte boundary), which the CPU may require or which makes access faster. This means sizeof(struct) can exceed the sum of members and the layout differs across compilers/architectures. It matters for memory footprint, for mapping structs onto hardware registers or communication frames, and for serialization. Control it by ordering members large-to-small, using #pragma pack / __attribute__((packed)) (at the cost of unaligned-access penalties or faults).",
+    "keywords": ["alignment", "padding", "natural alignment", "sizeof", "packed", "unaligned access", "member order"],
+    "followups": ["What is a risk of using a packed struct on some architectures?"]
+  },
+  {
+    "id": "ec-006",
+    "topic": "embedded_c",
+    "level": "senior",
+    "question_en": "What is undefined behavior? Give embedded-relevant examples.",
+    "question_vi": "Undefined behavior là gì? Cho ví dụ liên quan tới embedded.",
+    "model_answer": "UB is a construct the C standard imposes no requirements on—the compiler may do anything, often optimizing in surprising ways. Examples: signed integer overflow, shifting by >= width or by a negative amount, dereferencing NULL/dangling pointers, reading uninitialized memory, out-of-bounds array access, breaking strict aliasing (type punning via incompatible pointer), data races, and using a value after its lifetime. In embedded these cause silent corruption, and MISRA C exists largely to avoid UB.",
+    "keywords": ["no requirements", "signed overflow", "shift width", "strict aliasing", "dangling pointer", "uninitialized", "MISRA"],
+    "followups": ["What is strict aliasing and how can it bite you?"]
+  },
+  {
+    "id": "ec-007",
+    "topic": "embedded_c",
+    "level": "junior",
+    "question_en": "What is the difference between the stack and the heap, and why is the heap discouraged in safety-critical embedded code?",
+    "question_vi": "Stack và heap khác nhau thế nào, và tại sao heap thường bị tránh trong code embedded an toàn?",
+    "model_answer": "The stack stores function call frames (locals, return addresses), grows/shrinks automatically (LIFO), is fast and deterministic but limited in size. The heap is dynamically allocated (malloc/free), flexible but causes fragmentation, non-deterministic allocation time, and risks of leaks/double-free. Safety-critical code (and MISRA/ISO 26262) discourages dynamic allocation after init because of fragmentation, non-determinism, and difficulty proving worst-case behaviour; static or pool allocation is preferred.",
+    "keywords": ["LIFO", "automatic", "deterministic", "fragmentation", "leak", "non-deterministic", "static allocation", "MISRA"],
+    "followups": ["What is heap fragmentation?"]
+  },
+  {
+    "id": "ec-008",
+    "topic": "embedded_c",
+    "level": "senior",
+    "question_en": "Describe the typical startup sequence of an embedded C program before main().",
+    "question_vi": "Mô tả trình tự khởi động điển hình của một chương trình embedded C trước khi vào main().",
+    "model_answer": "On reset the CPU jumps to the reset vector / startup code (often in assembly). It sets the initial stack pointer, configures clocks/watchdog (sometimes), copies initialized data (.data) from flash to RAM, zero-initializes .bss, may run C++ static constructors / init arrays, sets up the vector table, and then calls main(). The linker script defines section addresses (flash vs RAM) used by this copy/zero process.",
+    "keywords": ["reset vector", "stack pointer", "copy .data", "zero .bss", "linker script", "vector table", "startup code"],
+    "followups": ["What is stored in .bss vs .data?"]
+  },
+  {
+    "id": "ec-009",
+    "topic": "embedded_c",
+    "level": "mid",
+    "question_en": "What are the memory sections .text, .data, .bss, and where do they live?",
+    "question_vi": "Các section .text, .data, .bss là gì và nằm ở đâu?",
+    "model_answer": ".text = code and read-only constants, stored and executed (XIP) from flash. .data = initialized global/static variables; their initial values live in flash and are copied to RAM at startup, where they reside at runtime. .bss = uninitialized (or zero-initialized) globals/statics; they occupy RAM only and are zeroed at startup (no flash space for values). The stack and heap also occupy RAM. Knowing these helps estimate flash vs RAM usage from the map file.",
+    "keywords": [".text flash", ".data copied to RAM", ".bss zeroed RAM", "constants", "map file", "flash vs RAM"],
+    "followups": ["Why does .bss take no space in the flash image?"]
+  },
+  {
+    "id": "ec-010",
+    "topic": "embedded_c",
+    "level": "mid",
+    "question_en": "What is an interrupt and what should and should not be done inside an ISR?",
+    "question_vi": "Interrupt là gì và trong ISR nên/không nên làm gì?",
+    "model_answer": "An interrupt is an asynchronous hardware event that preempts normal execution to run an ISR via the vector table. Inside an ISR: keep it short and deterministic, clear the interrupt flag, do minimal work (read/buffer data, set a flag), and signal a task to do the heavy processing. Avoid: blocking/delays, dynamic allocation, long loops, non-reentrant or floating-point (unless saved) calls, and printf. Share data with main code via volatile and protect multi-byte access (atomic/critical section).",
+    "keywords": ["asynchronous", "vector table", "keep short", "clear flag", "defer to task", "no blocking", "volatile", "reentrancy"],
+    "followups": ["How do you safely share a multi-byte variable between an ISR and main?"]
+  },
+  {
+    "id": "ec-011",
+    "topic": "embedded_c",
+    "level": "senior",
+    "question_en": "What does 'reentrant' mean and how do you make a function reentrant?",
+    "question_vi": "'Reentrant' nghĩa là gì và làm sao để hàm reentrant?",
+    "model_answer": "A reentrant function can be safely interrupted and called again (re-entered) before the first call completes—e.g., called from both main and an ISR, or from multiple threads—without corruption. To make it reentrant: avoid static/global mutable state (use locals/parameters), don't return pointers to static buffers, don't call non-reentrant functions, and protect any unavoidable shared resource with a critical section. Pure functions operating only on their arguments are naturally reentrant.",
+    "keywords": ["safely re-entered", "no static state", "use locals", "no shared mutable", "critical section", "thread safe vs reentrant"],
+    "followups": ["Is a thread-safe function always reentrant?"]
+  },
+  {
+    "id": "ec-012",
+    "topic": "embedded_c",
+    "level": "mid",
+    "question_en": "What is the difference between #define and const, and #define vs inline functions (macros)?",
+    "question_vi": "Phân biệt #define với const, và macro #define với hàm inline.",
+    "model_answer": "#define is a preprocessor text substitution with no type checking and no storage; const is a typed, scoped variable the compiler checks (and may put in flash). For constants, const is safer (type-safe, debuggable). Function-like macros also lack type safety and can cause double-evaluation side effects (e.g., MAX(a++, b)); inline functions give type checking, single evaluation, and are debuggable while still avoiding call overhead. Prefer const and inline where possible; wrap multi-statement macros in do{...}while(0).",
+    "keywords": ["preprocessor substitution", "no type checking", "double evaluation", "type safe const", "inline", "do-while(0)"],
+    "followups": ["Why wrap a multi-statement macro in do { } while(0)?"]
+  },
+  {
+    "id": "ec-013",
+    "topic": "embedded_c",
+    "level": "senior",
+    "question_en": "How does endianness affect communication and serialization?",
+    "question_vi": "Endianness ảnh hưởng tới truyền thông và serialization thế nào?",
+    "model_answer": "Endianness is the byte order of multi-byte values: big-endian stores the most significant byte first, little-endian the least significant first. When two ECUs with different endianness exchange multi-byte data, raw memory copies are misinterpreted. Solutions: define a network byte order in the protocol and convert (htons/ntohs-style), pack/unpack byte-by-byte explicitly, or let AUTOSAR Com handle signal byte order (it supports configurable endianness per signal). Bit-field layout in structs is also endianness/compiler dependent—avoid relying on it for wire formats.",
+    "keywords": ["byte order", "big-endian", "little-endian", "network order", "byte-wise packing", "Com signal endianness", "bit-field portability"],
+    "followups": ["Why are struct bit-fields unsafe for wire protocols?"]
+  },
+  {
+    "id": "ec-014",
+    "topic": "embedded_c",
+    "level": "junior",
+    "question_en": "What is the use of the static keyword in C (file scope and function scope)?",
+    "question_vi": "Từ khoá static trong C dùng để làm gì (phạm vi file và hàm)?",
+    "model_answer": "At file scope, static gives a variable or function internal linkage—it is visible only within that translation unit, preventing name clashes and hiding implementation (good for module encapsulation). Inside a function, a static local variable persists across calls (stored in .data/.bss, not on the stack) and retains its value, but its scope stays local. So static controls both linkage (file scope) and lifetime (function scope).",
+    "keywords": ["internal linkage", "file scope", "persistent local", "lifetime", "encapsulation", "translation unit"],
+    "followups": ["Where is a static local variable stored?"]
+  },
+  {
+    "id": "ec-015",
+    "topic": "embedded_c",
+    "level": "senior",
+    "question_en": "What is a memory barrier / why might you need one even with volatile?",
+    "question_vi": "Memory barrier là gì / tại sao đôi khi cần dù đã có volatile?",
+    "model_answer": "volatile only stops the compiler from reordering/eliminating accesses to that variable; it does not order accesses relative to other (non-volatile) memory, and it does not prevent the CPU from reordering loads/stores or buffering writes. On systems with weak memory ordering, DMA, or multicore, you need hardware memory barriers (DMB/DSB/ISB on ARM) or compiler barriers to enforce ordering and visibility—e.g., ensure a buffer is fully written before setting a 'ready' flag the other core reads.",
+    "keywords": ["compiler reordering", "CPU reordering", "weak memory model", "DMB/DSB", "DMA", "multicore visibility", "ordering"],
+    "followups": ["Give a scenario where volatile is not enough between two cores."]
+  }
+]

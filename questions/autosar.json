@@ -1,0 +1,172 @@
+[
+  {
+    "id": "autosar-001",
+    "topic": "autosar",
+    "level": "junior",
+    "question_en": "What is AUTOSAR and what problem does it solve?",
+    "question_vi": "AUTOSAR là gì và nó giải quyết vấn đề gì?",
+    "model_answer": "AUTOSAR (AUTomotive Open System ARchitecture) is a standardized layered software architecture and methodology for automotive ECUs, created by a partnership of OEMs and suppliers. It decouples application software from the underlying hardware so that software components are reusable, portable across microcontrollers/suppliers, and exchangeable. It standardizes interfaces, configuration (ARXML), and the BSW so different vendors' modules can integrate.",
+    "keywords": ["standardization", "layered architecture", "hardware abstraction", "reusability", "OEM and suppliers", "portability"],
+    "followups": ["What is the difference between Classic and Adaptive AUTOSAR?"]
+  },
+  {
+    "id": "autosar-002",
+    "topic": "autosar",
+    "level": "junior",
+    "question_en": "Describe the layers of the Classic AUTOSAR architecture.",
+    "question_vi": "Mô tả các lớp trong kiến trúc Classic AUTOSAR.",
+    "model_answer": "Top to bottom: Application Layer (SWCs), Runtime Environment (RTE), Basic Software (BSW), and Microcontroller. BSW is further split into Services Layer, ECU Abstraction Layer, Microcontroller Abstraction Layer (MCAL), and Complex Device Drivers (CDD) spanning down to hardware. RTE sits between the application and BSW, realizing the Virtual Function Bus.",
+    "keywords": ["Application Layer", "RTE", "BSW", "MCAL", "ECU Abstraction", "Services Layer", "Complex Device Driver"],
+    "followups": ["Which layer is hardware-dependent and which is hardware-independent?"]
+  },
+  {
+    "id": "autosar-003",
+    "topic": "autosar",
+    "level": "mid",
+    "question_en": "What is the RTE and what are its responsibilities?",
+    "question_vi": "RTE là gì và nó có những trách nhiệm gì?",
+    "model_answer": "The Runtime Environment is the concrete implementation of the Virtual Function Bus for a specific ECU. It mediates all communication between SWCs and between SWCs and BSW. Responsibilities: provide port-based communication (sender-receiver, client-server), trigger runnable entities based on RTE events (timing, data reception, operation invocation), handle data consistency (exclusive areas), and abstract whether communication is intra-ECU or inter-ECU (via Com). It is generated per ECU from the configuration.",
+    "keywords": ["Virtual Function Bus", "sender-receiver", "client-server", "runnable", "RTE events", "data consistency", "exclusive area", "generated"],
+    "followups": ["How does the RTE decide between intra-ECU and inter-ECU communication?"]
+  },
+  {
+    "id": "autosar-004",
+    "topic": "autosar",
+    "level": "junior",
+    "question_en": "What is a Software Component (SWC) and what types exist?",
+    "question_vi": "Software Component (SWC) là gì và có những loại nào?",
+    "model_answer": "An SWC is the smallest reusable unit of application functionality, communicating only through ports. Types include Application SWC, Sensor/Actuator SWC, Service SWC, ECU Abstraction SWC, Complex Device Driver SWC, Parameter SWC, and Composition (a container grouping other SWCs). A SWC contains runnables that the RTE schedules.",
+    "keywords": ["ports", "runnable", "atomic", "composition", "sensor-actuator", "reusable"],
+    "followups": ["What is an atomic software component?"]
+  },
+  {
+    "id": "autosar-005",
+    "topic": "autosar",
+    "level": "mid",
+    "question_en": "Explain sender-receiver vs client-server communication.",
+    "question_vi": "Giải thích giao tiếp sender-receiver và client-server.",
+    "model_answer": "Sender-Receiver (S/R) is data-oriented and asynchronous: a sender writes data elements to a port, receivers read them; supports last-is-best (data) or queued (event) semantics. Client-Server (C/S) is operation-oriented: a client invokes an operation provided by a server, can be synchronous (blocking) or asynchronous; supports return values and error codes (Std_ReturnType). S/R = data, C/S = function call.",
+    "keywords": ["data-oriented", "operation-oriented", "queued", "last-is-best", "synchronous", "asynchronous", "Std_ReturnType"],
+    "followups": ["What happens to queued data if the queue overflows?"]
+  },
+  {
+    "id": "autosar-006",
+    "topic": "autosar",
+    "level": "mid",
+    "question_en": "What is a Port and a Port Interface? What is an R-Port and P-Port?",
+    "question_vi": "Port và Port Interface là gì? R-Port và P-Port khác nhau thế nào?",
+    "model_answer": "A port is the connection point of a SWC. A Port Interface defines what flows through it (data elements for S/R, operations for C/S). A P-Port (Provide) provides data or a service; an R-Port (Require) requires/consumes them. A PR-Port both provides and requires. Two SWCs connect when a P-Port and R-Port share a compatible interface.",
+    "keywords": ["provide port", "require port", "port interface", "PR-port", "data element", "operation"],
+    "followups": ["Can two P-Ports be connected together?"]
+  },
+  {
+    "id": "autosar-007",
+    "topic": "autosar",
+    "level": "junior",
+    "question_en": "What is the Virtual Function Bus (VFB)?",
+    "question_vi": "Virtual Function Bus (VFB) là gì?",
+    "model_answer": "The VFB is an abstract communication concept that lets SWCs interact independently of their physical mapping to ECUs. At design time you connect SWC ports over the VFB without knowing which ECU each will run on. At integration the VFB is realized by the RTE (intra-ECU) and the communication stack (inter-ECU). It enables location-transparent, reusable component design.",
+    "keywords": ["abstraction", "location transparency", "RTE realizes it", "design time", "communication stack"],
+    "followups": ["How is the VFB realized at runtime?"]
+  },
+  {
+    "id": "autosar-008",
+    "topic": "autosar",
+    "level": "mid",
+    "question_en": "What is a runnable entity and what triggers it?",
+    "question_vi": "Runnable entity là gì và cái gì kích hoạt nó?",
+    "model_answer": "A runnable is a schedulable piece of code inside a SWC, the smallest unit the RTE can execute. It is triggered by RTE events: TimingEvent (periodic), DataReceivedEvent, OperationInvokedEvent (server call), ModeSwitchEvent, DataSendCompletedEvent, etc. Runnables are mapped to OS tasks during configuration. They can be categorized as Cat1 (no wait points) or Cat2 (may have wait points / blocking).",
+    "keywords": ["schedulable", "RTE event", "TimingEvent", "DataReceivedEvent", "OperationInvokedEvent", "mapped to OS task", "Cat1", "Cat2"],
+    "followups": ["How are runnables mapped to OS tasks?"]
+  },
+  {
+    "id": "autosar-009",
+    "topic": "autosar",
+    "level": "senior",
+    "question_en": "Compare Classic AUTOSAR and Adaptive AUTOSAR.",
+    "question_vi": "So sánh Classic AUTOSAR và Adaptive AUTOSAR.",
+    "model_answer": "Classic (CP) targets deeply embedded, real-time, safety ECUs: static configuration, OSEK/AUTOSAR OS, statically scheduled tasks, C language, signal-based communication (CAN/LIN/FlexRay). Adaptive (AP) targets high-performance compute (ADAS, infotainment): POSIX (PSE51) OS, dynamic service-oriented communication (SOME/IP), C++14, ara::com APIs, dynamic deployment, supports OTA. CP = determinism & resource constraints; AP = flexibility, high compute, Ethernet, service discovery.",
+    "keywords": ["service-oriented", "SOME/IP", "POSIX", "C++", "static vs dynamic", "ara::com", "real-time", "high-performance compute"],
+    "followups": ["When would you choose Adaptive over Classic on a project?"]
+  },
+  {
+    "id": "autosar-010",
+    "topic": "autosar",
+    "level": "senior",
+    "question_en": "Describe the AUTOSAR methodology and the role of ARXML.",
+    "question_vi": "Mô tả AUTOSAR methodology và vai trò của ARXML.",
+    "model_answer": "The methodology is the standardized workflow from system design to ECU executable: define the System (SWCs, interfaces, ECUs, networks) → System Configuration Description → extract ECU Configuration → configure BSW → generate RTE/BSW code → compile/link. ARXML (AUTOSAR XML) is the exchange format that captures all of these descriptions (SWC description, system, ECU configuration, etc.) and enables tool interoperability between OEM and suppliers.",
+    "keywords": ["VFB to ECU", "system description", "ECU extract", "ECU configuration", "code generation", "exchange format", "tool interoperability"],
+    "followups": ["What is the difference between an ECU extract and the ECU configuration value description?"]
+  },
+  {
+    "id": "autosar-011",
+    "topic": "autosar",
+    "level": "mid",
+    "question_en": "What are Standardized AUTOSAR Interfaces, AUTOSAR Interfaces, and Standardized Interfaces?",
+    "question_vi": "Phân biệt Standardized AUTOSAR Interface, AUTOSAR Interface và Standardized Interface.",
+    "model_answer": "AUTOSAR Interface: an application-level port interface that can be S/R or C/S, used between SWCs (vendor-defined data/operations). Standardized AUTOSAR Interface: an AUTOSAR Interface that is also standardized by AUTOSAR, used to access BSW services (e.g., from a SWC to a Service component) and still routed through the RTE. Standardized Interface: a standardized C API (function call) between BSW modules, defined by AUTOSAR, NOT going through the RTE.",
+    "keywords": ["RTE routed", "BSW service access", "C API", "port interface", "standardized"],
+    "followups": ["Which interface type connects two BSW modules?"]
+  },
+  {
+    "id": "autosar-012",
+    "topic": "autosar",
+    "level": "mid",
+    "question_en": "What is the difference between the ECU Abstraction Layer and MCAL?",
+    "question_vi": "Lớp ECU Abstraction và MCAL khác nhau thế nào?",
+    "model_answer": "MCAL (Microcontroller Abstraction Layer) is the lowest BSW layer; its drivers directly access on-chip peripherals (ADC, PWM, SPI, CAN controller, internal flash) and make higher layers independent of the microcontroller. The ECU Abstraction Layer sits above MCAL, abstracts the ECU's hardware layout (e.g., whether a device is on-chip or external, which port a signal uses), and provides a hardware-layout-independent API. MCAL = chip-dependent; ECU Abstraction = board/ECU-dependent.",
+    "keywords": ["on-chip peripherals", "microcontroller-independent", "ECU layout", "external devices", "board abstraction"],
+    "followups": ["Where do drivers for an external EEPROM (on SPI) belong?"]
+  },
+  {
+    "id": "autosar-013",
+    "topic": "autosar",
+    "level": "junior",
+    "question_en": "What is a Complex Device Driver (CDD) and when is it used?",
+    "question_vi": "Complex Device Driver (CDD) là gì và khi nào dùng?",
+    "model_answer": "A CDD is a non-standard module allowed to span from the application down to hardware, bypassing the standard BSW layering. It is used for functionality with very high timing/resource requirements, for hardware not yet covered by standard MCAL drivers, or for proprietary/legacy functions. It still must provide AUTOSAR interfaces upward so the rest of the system can use it.",
+    "keywords": ["bypass layering", "direct hardware access", "timing critical", "non-standard hardware", "proprietary"],
+    "followups": ["What is a risk of using a CDD?"]
+  },
+  {
+    "id": "autosar-014",
+    "topic": "autosar",
+    "level": "senior",
+    "question_en": "What are measurement and calibration in AUTOSAR (MCD, ASAP2/A2L, XCP)?",
+    "question_vi": "Measurement và calibration trong AUTOSAR là gì (MCD, ASAP2/A2L, XCP)?",
+    "model_answer": "Calibration parameters are tunable constants (e.g., maps/curves) accessed by SWCs via calibration ports / the RTE, often using software calibration methods (single/double pointered) so values can be changed without recompiling. Measurement exposes internal variables for observation. The A2L (ASAP2) file describes the addresses, conversion rules and data structures. XCP (or CCP) is the protocol a measurement-and-calibration tool (e.g., CANape, INCA) uses to read/write those variables on the running ECU.",
+    "keywords": ["A2L", "ASAP2", "XCP", "calibration parameter", "measurement", "CANape", "software calibration method"],
+    "followups": ["What is the difference between single-pointered and double-pointered calibration?"]
+  },
+  {
+    "id": "autosar-015",
+    "topic": "autosar",
+    "level": "mid",
+    "question_en": "What is the Implementation Data Type vs Application Data Type?",
+    "question_vi": "Implementation Data Type và Application Data Type khác nhau thế nào?",
+    "model_answer": "Application Data Type (ADT) describes data in the physical/engineering domain (e.g., speed in km/h with a range and unit), independent of how it is stored. Implementation Data Type (IDT) describes the concrete C representation (e.g., uint16) used in code. A data type mapping connects them, and the conversion uses a compu-method (linear/scaling) to translate between physical and internal values. ADT = what it means; IDT = how it is stored.",
+    "keywords": ["physical value", "internal value", "compu-method", "data type mapping", "uint16", "scaling"],
+    "followups": ["What is a compu-method?"]
+  },
+  {
+    "id": "autosar-016",
+    "topic": "autosar",
+    "level": "senior",
+    "question_en": "How does the RTE ensure data consistency between concurrent runnables?",
+    "question_vi": "RTE đảm bảo tính nhất quán dữ liệu giữa các runnable chạy đồng thời như thế nào?",
+    "model_answer": "The RTE protects shared data against concurrent access using mechanisms selected at configuration: Exclusive Areas (implemented via interrupt disabling, OS resources/spinlocks, or cooperative scheduling), implicit communication with coherent copies (IRV/buffering where runnables read a consistent snapshot at start and write back at end), and atomic access for small data. The choice trades determinism, latency and blocking. Exclusive areas serialize access; implicit access avoids locking by buffering.",
+    "keywords": ["exclusive area", "interrupt disable", "OS resource", "implicit communication", "coherent copy", "atomic", "buffering"],
+    "followups": ["What is the difference between implicit and explicit access in the RTE?"]
+  },
+  {
+    "id": "autosar-017",
+    "topic": "autosar",
+    "level": "mid",
+    "question_en": "What is a mode and a ModeManager (mode management) in AUTOSAR?",
+    "question_vi": "Mode và ModeManager (quản lý mode) trong AUTOSAR là gì?",
+    "model_answer": "A mode represents a discrete operating state (e.g., ECU run/sleep, communication state, application state). A Mode Manager (often BswM or a service SWC) declares mode groups and switches modes; the RTE then provides ModeSwitch events to trigger runnables and can disable runnables not valid in the current mode. Mode ports let SWCs request modes and be notified of mode changes, enabling coordinated state behaviour across the ECU.",
+    "keywords": ["mode group", "ModeSwitchEvent", "BswM", "mode port", "mode request", "state"],
+    "followups": ["How does BswM use modes to control the ECU?"]
+  }
+]
